@@ -6,7 +6,7 @@
 #                      Prisma CLI, so a host that pulls both only stores that layer once more
 # Same Node as package.json#volta (it bundles npm 11.21.3)
 # Pinned by digest (Dependabot bumps tag and digest together): a retagged image cannot slip in
-FROM node:24.24.0-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS base
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS base
 WORKDIR /app
 ENV NODE_ENV=production
 
