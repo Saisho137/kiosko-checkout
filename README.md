@@ -230,7 +230,7 @@ Card data never touches our servers (browser-side JWE tokenization); the private
 | Suite                         | Tool                      | Tests | Statements | Branches | Functions | Lines  |
 | ----------------------------- | ------------------------- | ----- | ---------- | -------- | --------- | ------ |
 | Backend (unit + HTTP e2e)     | Jest 30 + Supertest       | 333   | 96.19%     | 99.01%   | 95.34%    | 96.19% |
-| Frontend (unit + integration) | Jest 30 + Testing Library | 208   | 99.49%     | 97.69%   | 96.22%    | 99.49% |
+| Frontend (unit + integration) | Jest 30 + Testing Library | 210   | 99.49%     | 97.70%   | 96.22%    | 99.49% |
 
 Thresholds are enforced at 85/85/85/80 in both apps. Use cases run against in-memory fakes of every port; HTTP e2e tests boot the real `AppModule`; frontend tests drive the real store and router. A Playwright smoke suite runs the production bundle under the production CSP in five browser projects (iPhone SE, Pixel 7, desktop Chrome, Firefox, Safari). Strategy and what each suite proves: [docs/testing.md](docs/testing.md).
 

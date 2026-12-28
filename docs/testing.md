@@ -26,7 +26,7 @@ Why fakes and not mocks: the backend's ports are small interfaces, so each has a
 | Suite                         | Tests | Statements | Branches | Functions | Lines  |
 | ----------------------------- | ----- | ---------- | -------- | --------- | ------ |
 | Backend (unit + HTTP e2e)     | 333   | 96.19%     | 99.01%   | 95.34%    | 96.19% |
-| Frontend (unit + integration) | 208   | 99.49%     | 97.69%   | 96.22%    | 99.49% |
+| Frontend (unit + integration) | 210   | 99.49%     | 97.70%   | 96.22%    | 99.49% |
 
 CI publishes this table for every run in the job summary and uploads `lcov.info` as an artifact ([cicd.md](cicd.md)).
 

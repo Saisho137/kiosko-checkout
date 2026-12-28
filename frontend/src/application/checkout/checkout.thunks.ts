@@ -157,13 +157,11 @@ export interface PaymentRejection extends Problem {
   readonly discarded: boolean;
 }
 
-/** Errors after which repeating the very same request makes no sense */
-const DISCARDING_CODES = new Set([
-  'QUOTE_CHANGED',
-  'OUT_OF_STOCK',
-  'IDEMPOTENCY_KEY_REUSED',
-  'PRODUCT_NOT_FOUND'
-]);
+/**
+ * Errors after which repeating the very same request makes no sense. All of them prove that no
+ * payment exists under the key. IDEMPOTENCY_KEY_REUSED proves the opposite, so it is not here.
+ */
+const DISCARDING_CODES = new Set(['QUOTE_CHANGED', 'OUT_OF_STOCK', 'PRODUCT_NOT_FOUND']);
 
 /**
  * A tab that was already open keeps its own state in memory, so it cannot see a payment started
@@ -237,6 +235,8 @@ export const payCheckout = createAsyncThunk<
     // In progress: the first request is still running. Reused: the key was already used with
     // another body (e.g. a fresh consent token after a retry, or a key shared by another tab),
     // so a payment may exist under it. Either way, find it instead of failing or paying again.
+    // If the lookup fails or finds nothing yet (404 until the first request commits), the key is
+    // kept: a new one could pay twice.
     if (problem.code === 'REQUEST_IN_PROGRESS' || problem.code === 'IDEMPOTENCY_KEY_REUSED') {
       const found = await dispatch(recoverPayment())
         .unwrap()
