@@ -276,6 +276,35 @@ describe('payCheckout', () => {
     expect(store.getState().checkout).toMatchObject({ transactionId: 'tx-first' });
   });
 
+  it.each([
+    ['fails', 500, 'UNEXPECTED_ERROR'],
+    ['does not find it yet (the first request has not committed)', 404, 'TRANSACTION_NOT_FOUND']
+  ])(
+    'keeps a reused key when the lookup %s, so a retry cannot pay twice',
+    async (_case, status, code) => {
+      const fetchMock = mockApi({
+        'POST /transactions': () =>
+          json({ status: 422, code: 'IDEMPOTENCY_KEY_REUSED', detail: 'x' }, 422),
+        'GET /transactions': () => json({ status, code, detail: 'x' }, status)
+      });
+      const store = storeWith({ idempotencyKey: 'k-1' });
+
+      const result = await store.dispatch(payCheckout(consent));
+      await store.dispatch(payCheckout(consent));
+
+      expect(result.payload).toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED', discarded: false });
+      expect(store.getState().checkout).toMatchObject({
+        idempotencyKey: 'k-1',
+        submission: 'idle'
+      });
+      const paidWith = fetchMock.mock.calls
+        .map(([request]) => request as Request)
+        .filter((request) => request.method === 'POST')
+        .map((request) => request.headers.get('Idempotency-Key'));
+      expect(paidWith).toEqual(['k-1', 'k-1']);
+    }
+  );
+
   it('fails when the request is in progress but cannot be found yet', async () => {
     mockApi({
       'POST /transactions': () =>
